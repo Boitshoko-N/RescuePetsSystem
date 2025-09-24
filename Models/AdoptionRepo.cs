@@ -1,0 +1,47 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Web;
+
+namespace RescuePets.Models
+{
+    public class AdoptionRepo
+    {
+        private static string connectionString = ConfigurationManager.ConnectionStrings["ConnectionString"].ConnectionString;
+
+        public static void SaveAdoption(int petId, int userId, DateTime adoptionDate)
+        {
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                string query = "INSERT INTO Adoption (PetID, UserID, AdoptionDate) VALUES (@PetID, @UserID, @AdoptionDate)";
+                SqlCommand cmd = new SqlCommand(query, connection);
+                cmd.Parameters.AddWithValue("@PetID", petId);
+                cmd.Parameters.AddWithValue("@UserID", userId);
+                cmd.Parameters.AddWithValue("@AdoptionDate", adoptionDate);
+
+                connection.Open();
+                cmd.ExecuteNonQuery();
+                connection.Close();
+            }
+        }
+        public static int GetAdoptionCount()
+        {
+            int count = 0;
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                string query = "SELECT COUNT(*) FROM Adoption"; 
+                using (SqlCommand cmd = new SqlCommand(query, connection))
+                {
+                    connection.Open();
+                    count = (int)cmd.ExecuteScalar(); 
+                }
+            }
+
+            return count;
+        }
+
+    }
+}

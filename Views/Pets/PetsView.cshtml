@@ -1,0 +1,162 @@
+﻿
+@{
+    ViewBag.Title = "PetsView";
+}
+
+<div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div id="successMessage" class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+
+        <script>
+
+            // Auto-hide after 3 seconds
+            setTimeout(function () {
+                var msg = document.getElementById("successMessage");
+                if (msg) {
+                    msg.style.transition = "opacity 0.5s ease";
+                    msg.style.opacity = "0";
+                    setTimeout(() => msg.remove(), 500); // remove after fade-out
+                }
+            }, 3000);
+        </script>
+    }
+
+
+    @using (Html.BeginForm("PetsView", "Pets", FormMethod.Post))
+    {
+        <div class="row g-3 align-items-end">
+            <!-- Pet Type -->
+            <div class="col-md-3">
+                <label for="TypeSelection" class="form-label fw-bold">Pet Type</label>
+                @Html.DropDownList("petType",
+                    new SelectList(ViewBag.PetTypes, "", ""),
+                    "-- Select Type --",
+                    new { @id = "PetTypeDropdown", @class = "form-select rounded-pill" })
+            </div>
+
+            <!-- Breed -->
+            <div class="col-md-3">
+                <label for="BreedSelection" class="form-label fw-bold">Breed</label>
+                @Html.DropDownList("breed",
+                    Enumerable.Empty<SelectListItem>(),
+                    "-- Select Breed --",
+                    new { @id = "BreedDropdown", @class = "form-select rounded-pill" })
+            </div>
+
+            <!-- Location -->
+            <div class="col-md-3">
+                <label for="LocationSelection" class="form-label fw-bold">Location</label>
+                @Html.DropDownList("location",
+                    new SelectList(ViewBag.Locations, "", ""),
+                    "-- Select Location --",
+                    new { @id = "LocationSelection", @class = "form-select rounded-pill" })
+            </div>
+
+            <!-- Buttons -->
+            <div class="col-md-3 d-flex justify-content-between">
+                <button type="submit" name="Search" value="Search"
+                        class="btn btn-primary rounded-pill w-50 me-2">
+                    Search
+                </button>
+                <a href="@Url.Action("ClearFilters", "Pets")"
+                   class="btn btn-warning rounded-pill w-50">
+                    Clear
+                </a>
+            </div>
+        </div>
+
+    }
+
+    <div class="row mt-4">
+        @foreach (var pet in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <img src="@pet.ImageUrl" class="card-img-top" alt="@pet.PetName image">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2 text-muted">@pet.PetType</h6>
+                        <h5 class="card-title">@pet.PetName</h5>
+                        <p class="card-text">
+                            <strong>Breed:</strong> @pet.Breed<br />
+                            <strong>Gender:</strong> @pet.gender<br />
+                            <strong>Age:</strong> @pet.age<br />
+                            <strong>Weight:</strong> @pet.weight kg<br />
+                            <strong>Location:</strong> @pet.location<br />
+                            @if (pet.Status == "Available")
+                            {
+                                <span class="badge bg-success">Available</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Unavailable</span>
+                            }
+                        </p>
+                        @if (pet.Status == "Available")
+                        {
+                            <!-- Adopt button goes to AdoptView and passes PetId -->
+                            @Html.ActionLink("Adopt", "AdoptView", "Pets", new { id = pet.PetId }, new { @class = "btn btn-primary" })
+                        }
+                        else
+                        {
+                            <button class="btn btn-secondary" disabled>Not Available</button>
+                        }
+
+                        <p>Posted by: <strong>@pet.User.Name @pet.User.Lastname</strong></p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script src="~/Scripts/jquery-3.6.0.min.js"></script>
+@section Scripts{
+
+    <script>
+
+        $(document).ready(function ()
+{
+        $("#BreedDropdown").prop("disabled", true);
+
+    $("#PetTypeDropdown").change(function () {
+        var petType = $(this).val();
+
+        if (petType) {
+            $.get('@Url.Action("GetBreedsByType", "Pets")', { petType: petType })
+                .done(function (data) {
+                    var breeds = data.split(",");
+
+                    var $BreedDropdown = $("#BreedDropdown");
+                    $BreedDropdown.empty();
+                    $BreedDropdown.append($("<option></option>").val("").text("Select a breed"));
+
+                    $.each(breeds, function (i, breed) {
+                        $BreedDropdown.append($("<option></option>").val(breed).text(breed));
+                    });
+
+                    $BreedDropdown.prop("disabled", false);
+                })
+                .fail(function () {
+                    alert("Error retrieving breeds.");
+                    $("#BreedDropdown").prop("disabled", true);
+                });
+        } else {
+            $("#BreedDropdown")
+                .empty()
+                .append($("<option></option>").val("").text("Select a breed"))
+                .prop("disabled", true);
+        }
+    });
+
+});
+
+    </script>
+
+
+}
+
+

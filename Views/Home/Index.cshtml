@@ -1,0 +1,63 @@
+﻿
+@{
+    ViewBag.Title = "Home Page";
+}
+@Styles.Render("~/Content/MyStyles.css")
+
+
+<div>
+    <div class="text-center mb-4">
+        <h3>Find your new bestfriend Today!</h3>
+    </div>
+    <div class="container mt-3 mb-4">
+        <div class="row">
+            <div id="petCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
+                <div class="carousel-inner">
+                    <div class="carousel-item active">
+                        <img src="~/Content/Images/pets1.jpg" class="d-block w-100" alt="pets">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="~/Content/Images/pets2.jpeg" class="d-block w-100" alt="pets">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="~/Content/Images/pets3.jpeg" class="d-block w-100" alt="pets">
+                    </div>
+                    <div class="carousel-item">
+                        <img src="~/Content/Images/pets4.jpeg" class="d-block w-100" alt="pets">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-5">
+        <div class="col-md-6">
+            <div id="UsCard" class="card rounded-1 text-center">
+                <h5>What we do?</h5>
+                <p>With a focus of matching the right pet with the right family</p>
+                <p>RescuePet makes it easier to adopt and love a new family friend.</p>
+                <button class="btn btn-primary rounded-pill w-25 mx-auto d-block mb-5" onclick="location.href='@Url.Action("PetsView","Pets")'">View Pets</button>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <p><strong>Pets housed:@ViewBag.TotalAdoptions</strong></p>
+            <table class="table table-striped table-bordered table-hover text-center">
+                <thead class="table-secondary">
+                    <tr>
+                        <th>Pet Name</th>
+                        <th>Posted By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var pet in ViewBag.Pets)
+                    {
+                        <tr>
+                            <td>@pet.PetName</td>
+                            <td>@pet.User.Name @pet.User.Lastname</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

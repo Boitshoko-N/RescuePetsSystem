@@ -1,0 +1,113 @@
+﻿@model RescuePets.Models.DonationVM
+@{
+    ViewBag.Title = "DonationsView";
+}
+
+<div class="container mt-5">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">Donate</h3>
+        </div>
+        <div class="card-body">
+            @using (Html.BeginForm("DoDonate", "Pets", FormMethod.Post))
+            {
+                <div class="mb-3">
+                    @Html.Label("User Name:", new { @class = "form-label" })
+                    @Html.DropDownListFor(m => m.SelectedUserId,
+                        new SelectList(Model.Users, "UserID", "FullName"),
+                        "Select User",
+                        new { @class = "form-select", id = "UsernameDropdown" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.Label("Phone Number:", new { @class = "form-label" })
+                    @Html.DropDownListFor(m => m.SelectedPhone,
+                        Enumerable.Empty<SelectListItem>(),
+                        "Select Phone",
+                        new { @class = "form-select", id = "PhoneNumberDropdown" })
+                </div>
+
+                <div class="mb-3">
+                    @Html.Label("Donation Amount", new { @class = "form-label" })
+                    @Html.TextBoxFor(m => m.DonationAmount,
+                        new { @class = "form-control", type = "number", min = "1", placeholder = "Enter amount" })
+                </div>
+
+                <button type="submit" class="btn btn-success w-100">Donate Now</button>
+            }
+
+            @if (ViewBag.Message != null)
+            {
+                <div class="alert alert-info mt-3">@ViewBag.Message</div>
+            }
+        </div>
+
+
+        <div class="card-footer">
+            <h5>Status</h5>
+            <div class="progress mb-2" style="height: 25px;">
+                @{
+                    var percent = (Model.TotalRaised / Model.Goal) * 100;
+                    var progressClass = Model.TotalRaised >= Model.Goal ? "bg-warning" : "bg-success";
+                }
+                <div id="statusBar" class="progress-bar-animated @progressClass" role="progressbar" style="width:70%">
+                    @Model.TotalRaised.ToString("C") / @Model.Goal.ToString("C")
+                </div>
+            </div>
+
+            @if (Model.TotalRaised >= Model.Goal)
+            {
+                <div class="alert alert-warning text-center mt-2">
+                    Goal Reached! Thank you for your donations!
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/jquery-3.6.0.min.js"></script>
+@section Scripts{
+
+    <script>
+
+    $(document).ready(function () {
+    $("#PhoneNumberDropdown").prop("disabled", true);
+
+    $("#UsernameDropdown").change(function () {
+        var userId = $(this).val();
+        if (userId) {
+            $.get('@Url.Action("GetPhoneNumbersByUser","Pets")', { userId: userId })
+                .done(function (data) {
+                    var phoneNumbers = data.split(",");
+
+                    var PhoneNumberDropdown = $("#PhoneNumberDropdown");
+                    PhoneNumberDropdown.empty();
+                    PhoneNumberDropdown.append($("<option></option>").val("").text("Select a number"));
+
+                    $.each(phoneNumbers, function (i, number) {
+                        PhoneNumberDropdown.append($("<option></option>").val(number).text(number));
+                    });
+
+                    PhoneNumberDropdown.prop("disabled", false);
+                });
+        } else {
+            $("#PhoneNumberDropdown")
+                .empty()
+                .append($("<option></option>").text("Select a number"))
+                .prop("disabled", true);
+        }
+    });
+});
+
+
+
+
+
+
+
+
+    </script>
+
+
+}
+

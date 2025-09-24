@@ -1,0 +1,170 @@
+﻿@model RescuePets.Models.PostPetVM
+@{
+    ViewBag.Title = "PostPetView";
+}
+
+<div class="card p-4">
+    <h3>Post a Pet</h3>
+    <hr />
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @using (Html.BeginForm("PostPetView", "Pets", FormMethod.Post, new { enctype = "multipart/form-data" }))
+    {
+        <h4>Your Details</h4>
+        <div class="row">
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.SelectedUserId,"User Name:")
+                @Html.DropDownListFor(m => m.SelectedUserId,
+                    new SelectList(Model.Users, "UserId", "FullName"),
+                    "-- Select User --", new { @class = "form-control", id = "UsernameDropdown" })
+            </div>
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.SelectedPhoneNumber,"Phone Number:")
+                @Html.DropDownListFor(m => m.SelectedPhoneNumber,
+                    Enumerable.Empty<SelectListItem>(),
+                    "-- Select Phone --", new { @class = "form-control", id = "PhoneNumberDropdown" })
+            </div>
+        </div>
+
+        <h4 class="mt-4">Pet Details</h4>
+        <div class="row">
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.PetName)
+                @Html.TextBoxFor(m => m.PetName, new { @class = "form-control" })
+            </div>
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.SelectedPetType,"Pet Type:")
+                @Html.DropDownListFor(m => m.SelectedPetType,
+                    new SelectList(Model.PetTypes),
+                    "-- Select Type --", new { @class = "form-control", id = "PetTypeDropdown" })
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.SelectedBreed,"Breed:")
+                @Html.DropDownListFor(m => m.SelectedBreed,
+                    new SelectList(Model.Breeds),
+                    "-- Select Breed --", new { @class = "form-control", id = "BreedDropdown" })
+            </div>
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.SelectedLocation)
+                @Html.DropDownListFor(m => m.SelectedLocation,
+                    new SelectList(Model.Locations),
+                    "-- Select Location --", new { @class = "form-control" })
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Age)
+                @Html.TextBoxFor(m => m.Age, new { @class = "form-control", type = "number" })
+            </div>
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.Weight)
+                @Html.TextBoxFor(m => m.Weight, new { @class = "form-control", type = "text" })
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-md-6">
+                @Html.LabelFor(m => m.SelectedGender,"Gender:")
+                @Html.DropDownListFor(m => m.SelectedGender,
+                    new SelectList(Model.Genders),
+                    "-- Select Gender --", new { @class = "form-control" })
+            </div>
+            <div class="col-md-6">
+                <label>Upload Image</label>
+                <input type="file" name="PetImage" class="form-control" />
+            </div>
+        </div>
+
+        <div class="row mt-4 text-center">
+            <div class="col-md-12">
+                <button type="submit" class="btn btn-primary">Post</button>
+            </div>
+        </div>
+    }
+</div>
+
+<script src="~/Scripts/jquery-3.6.0.min.js"></script>
+@section Scripts{
+
+    <script>
+
+        $(document).ready(function ()
+{
+        $("#PhoneNumberDropdown").prop("disabled", true);
+        $("#BreedDropdown").prop("disabled", true);
+
+    $("#UsernameDropdown").change(function () {
+        var userId = $(this).val();
+        if (userId) {
+            $.get('@Url.Action("GetPhoneNumbersByUser","Pets")', { userId: userId })
+                .done(function (data) {
+                    var phoneNumbers = data.split(",");
+
+                    var PhoneNumberDropdown = $("#PhoneNumberDropdown");
+                    PhoneNumberDropdown.empty();
+                    PhoneNumberDropdown.append($("<option></option>").val("").text("Select a number"));
+
+                    $.each(phoneNumbers, function (i, number) {
+                        PhoneNumberDropdown.append($("<option></option>").val(number).text(number));
+                    });
+
+                    PhoneNumberDropdown.prop("disabled", false);
+                });
+        } else {
+            $("#PhoneNumberDropdown")
+                .empty()
+                .append($("<option></option>").text("Select a number"))
+                .prop("disabled", true);
+        }
+    });
+
+    $("#PetTypeDropdown").change(function () {
+        var petType = $(this).val();
+
+        if (petType) {
+            $.get('@Url.Action("GetBreedsByType", "Pets")', { petType: petType })
+                .done(function (data) {
+                    var breeds = data.split(",");
+
+                    var $BreedDropdown = $("#BreedDropdown");
+                    $BreedDropdown.empty();
+                    $BreedDropdown.append($("<option></option>").val("").text("Select a breed"));
+
+                    $.each(breeds, function (i, breed) {
+                        $BreedDropdown.append($("<option></option>").val(breed).text(breed));
+                    });
+
+                    $BreedDropdown.prop("disabled", false);
+                })
+                .fail(function () {
+                    alert("Error retrieving breeds.");
+                    $("#BreedDropdown").prop("disabled", true);
+                });
+        } else {
+            $("#BreedDropdown")
+                .empty()
+                .append($("<option></option>").val("").text("Select a breed"))
+                .prop("disabled", true);
+        }
+    });
+
+});
+
+    </script>
+
+
+}
+
+
