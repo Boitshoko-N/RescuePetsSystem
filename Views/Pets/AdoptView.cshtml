@@ -2,109 +2,131 @@
 @{
     ViewBag.Title = "AdoptView";
 }
+@Styles.Render("~/Content/MyStyles.css")
 
+<div class="container py-4">
 
+    
+    <div class="card shadow-lg border-0 rounded-4 mb-4">
+       
+        <div class="d-flex justify-content-center align-items-center bg-light rounded-top-4 overflow-hidden" style="height: 300px; ">
+            <img id="adoptimg"
+                 src="@Model.Pet.ImageUrl"
+                 alt="@Model.Pet.PetName"
+                 class="img-fluid"
+                 style="object-fit: cover; height: 100%; width: auto;">
+        </div>
 
-<div class="card shadow-lg p-4">
-    <img src="@Model.Pet.ImageUrl" class="card-img-top" alt="@Model.Pet.PetName" style="max-height:300px;object-fit:cover;">
-    <div class="card-body">
-        <h2>@Model.Pet.PetName</h2>
-        <p><strong>Breed:</strong> @Model.Pet.Breed</p>
-        <p><strong>Gender:</strong> @Model.Pet.gender</p>
-        <p><strong>Age:</strong> @Model.Pet.age</p>
-        <p><strong>Weight:</strong> @Model.Pet.weight kg</p>
-        <p><strong>Location:</strong> @Model.Pet.location</p>
-        <p><strong>Story:</strong> @Model.Pet.PetStory</p>
+        
+        <div class="card-body text-center">
+            <h2 class="fw-bold text-primary">@Model.Pet.PetName</h2>
+            <hr />
+            <p><strong>Breed:</strong> @Model.Pet.Breed</p>
+            <p><strong>Gender:</strong> @Model.Pet.gender</p>
+            <p><strong>Age:</strong> @Model.Pet.age</p>
+            <p><strong>Weight:</strong> @Model.Pet.weight kg</p>
+            <p><strong>Location:</strong> @Model.Pet.location</p>
+            <p class="text-muted"><strong>Story:</strong> @Model.Pet.PetStory</p>
 
-        <a href="@Url.Action("PetsView", "Pets")" class="btn btn-secondary">Back to Pets</a>
-    </div>
-</div>
-
-<div>
-    <div class="text-secondary">
-        <h3>Your Details:</h3>
-    </div>
-    <div class="card">
-        @using (Html.BeginForm("AdoptPet", "Pets", FormMethod.Post))
-        {
-            @Html.HiddenFor(m => m.Pet.PetId) <!-- PetId hidden field -->
-
-            <div class="row">
-                <div class="col-md-4 ms-3">
-                    <p>Username:</p>
-                </div>
-                <div class="col-md-4">
-                    <p>Phone Number:</p>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-4 ms-3 mb-5">
-                    @Html.DropDownListFor(m => m.SelectedUserId,
-                        new SelectList(Model.Users, "UserId", "FullName"),
-                        "-- Select a User --",
-                        new { @id = "UsernameDropdown", @class = "form-control" })
-                </div>
-                <div class="col-md-4 mb-5">
-                    @Html.DropDownListFor(m => m.SelectedPhoneNumber,
-                        Enumerable.Empty<SelectListItem>(),
-                        "-- Select your Phone Number --",
-                        new { @id = "PhoneNumberDropdown", @class = "form-control" })
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-12 align-content-center">
-                    <button type="submit" class="btn btn-primary">Adopt</button>
-                </div>
-            </div>
-        }
+            <a href="@Url.Action("PetsView", "Pets")" class="btn btn-outline-secondary mt-3">
+                <i class="bi bi-arrow-left"></i> Back to Pets
+            </a>
+        </div>
     </div>
 
+    
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header rounded-top-4" style="background-color: #009688">
+            <h4 class="mb-0" style="color: white">Your Details</h4>
+        </div>
+
+        <div class="card-body">
+            @using (Html.BeginForm("AdoptPet", "Pets", FormMethod.Post))
+            {
+                @Html.HiddenFor(m => m.Pet.PetId)
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Username</label>
+                        @Html.DropDownListFor(m => m.SelectedUserId,
+                            new SelectList(Model.Users, "UserId", "FullName"),
+                            "-- Select a User --",
+                            new { @id = "UsernameDropdown", @class = "form-select" })
+                        @Html.ValidationMessageFor(m => m.SelectedUserId, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Phone Number</label>
+                        @Html.DropDownListFor(m => m.SelectedPhoneNumber,
+                            Enumerable.Empty<SelectListItem>(),
+                            "-- Select your Phone Number --",
+                            new { @id = "PhoneNumberDropdown", @class = "form-select" })
+                        @Html.ValidationMessageFor(m => m.SelectedPhoneNumber, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            
+                <div class="text-center">
+                    <button type="submit" class="btn px-5" style="background-color: #009688">
+                        Adopt
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
 </div>
 
 <script src="~/Scripts/jquery-3.6.0.min.js"></script>
 @section Scripts{
-
     <script>
+        $(document).ready(function ()
+{
+        var userId = $("#UsernameDropdown").val();
 
-    $(document).ready(function () {
-    $("#PhoneNumberDropdown").prop("disabled", true);
-
-    $("#UsernameDropdown").change(function () {
-        var userId = $(this).val();
         if (userId) {
-            $.get('@Url.Action("GetPhoneNumbersByUser","Pets")', { userId: userId })
-                .done(function (data) {
-                    var phoneNumbers = data.split(",");
+        loadPhoneNumbers(userId, "@Model.SelectedPhoneNumber");
+        }
 
-                    var PhoneNumberDropdown = $("#PhoneNumberDropdown");
-                    PhoneNumberDropdown.empty();
-                    PhoneNumberDropdown.append($("<option></option>").val("").text("Select a number"));
+        else {
 
-                    $.each(phoneNumbers, function (i, number) {
-                        PhoneNumberDropdown.append($("<option></option>").val(number).text(number));
-                    });
+            $("#PhoneNumberDropdown").prop("disabled", true);
 
-                    PhoneNumberDropdown.prop("disabled", false);
-                });
-        } else {
-            $("#PhoneNumberDropdown")
+        }
+
+        $("#UsernameDropdown").change(function () {
+            var newUserId = $(this).val();
+
+             if (newUserId) {
+                loadPhoneNumbers(newUserId, "");
+             }
+
+             else {
+             $("#PhoneNumberDropdown")
                 .empty()
                 .append($("<option></option>").text("Select a number"))
                 .prop("disabled", true);
-        }
-    });
+             }
+        });
+
+         function loadPhoneNumbers(userId, selectedNumber) {
+            $.get('@Url.Action("GetPhoneNumbersByUser","Pets")', { userId: userId })
+            .done(function (data) {
+                var phoneNumbers = data.split(",");
+                var PhoneNumberDropdown = $("#PhoneNumberDropdown");
+                PhoneNumberDropdown.empty();
+                PhoneNumberDropdown.append($("<option></option>").val("").text("Select a number"));
+
+                $.each(phoneNumbers, function (i, number) {
+                    var option = $("<option></option>").val(number).text(number);
+                    if (number === selectedNumber) {
+                        option.attr("selected", "selected");
+                    }
+                    PhoneNumberDropdown.append(option);
+                });
+
+                PhoneNumberDropdown.prop("disabled", false);
+            });
+         }
 });
 
-
-
-
-
-
-
-
     </script>
-
-
 }

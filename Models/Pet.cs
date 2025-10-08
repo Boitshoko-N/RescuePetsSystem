@@ -19,6 +19,8 @@ namespace RescuePets.Models
         public string Status { get; set; }
         public int age { get; set; }
         public int UserId { get; set; }
+        public int BreedId { get; set; }
+        public int PetTypeId { get; set; }
         public User User { get; set; }
         public Pet() { }
     }

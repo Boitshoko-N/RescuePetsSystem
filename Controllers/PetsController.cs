@@ -14,37 +14,49 @@ namespace RescuePets.Controllers
 {
     public class PetsController : Controller
     {
-      
-        public ActionResult PetsView(string petType = null, string breed = null, string location = null)
+
+        public ActionResult PetsView(int petTypeId = 0, int breedId = 0, string location = null)
+        {
+            ViewBag.PetTypes = Pets.GetPetTypes();
+            ViewBag.Locations = Pets.GetLocations();
+
+            List<Pet> filteredPets;
+
+            bool hasType = petTypeId != 0;
+            bool hasBreed = breedId != 0;
+            bool hasLocation = !string.IsNullOrEmpty(location);
+
+            
+
+            
+            if (hasType && hasBreed && hasLocation)
+                filteredPets = Pets.FilterByAll(location, petTypeId, breedId);
+            else if (hasType && hasBreed)
+                filteredPets = Pets.FilterByTypeAndBreed(petTypeId, breedId);
+            else if (hasType && hasLocation)
+                filteredPets = Pets.FilterByLocationAndType(location, petTypeId);
+            else if (hasType)
+                filteredPets = Pets.FilterByType(petTypeId);
+            else if (hasLocation)
+                filteredPets = Pets.FilterByLocation(location);
+            else
+                filteredPets = Pets.GetAllPets(); 
+
+            return View(filteredPets);
+        }
+
+
+        public ActionResult ClearFilters()
         {
             
             ViewBag.PetTypes = Pets.GetPetTypes();
             ViewBag.Locations = Pets.GetLocations();
 
-            List<Pet> pets;
-            if (string.IsNullOrEmpty(petType) && string.IsNullOrEmpty(breed) && string.IsNullOrEmpty(location))
-            {
-                pets = Pets.GetAllPets();
-            }
-            else
-            {
-                pets = Pets.GetFilteredPets(petType, breed, location);
-            }
-
-            return View(pets);
-        }
-        public ActionResult ClearFilters()
-        {
-            // Reset ViewBag data for dropdowns
-            ViewBag.PetTypes = Pets.GetPetTypes();    
-            ViewBag.Breeds = Pets.GetBreeds();
-            ViewBag.Locations = Pets.GetLocations(); 
-
-            // Get all pets
-            var pets = Pets.GetAllPets(); 
+            var pets = Pets.GetAllPets();
 
             return View("PetsView", pets);
         }
+
 
         public ActionResult GetPhoneNumbersByUser(int userId)
         {
@@ -88,17 +100,26 @@ namespace RescuePets.Controllers
         {
             if (ModelState.IsValid)
             {
-                // Save adoption to database
+                
                 AdoptionRepo.SaveAdoption(model.Pet.PetId, model.SelectedUserId, DateTime.Now);
+
+                Pets.UpdatePetStatus(model.Pet.PetId, "Unavailable");
 
                 TempData["SuccessMessage"] = "Adoption successful! Thank you for giving this pet a new home.";
 
-                // Redirect to success page or back to pets list
+                
                 return RedirectToAction("PetsView");
             }
+            else
+            {
+                model.Users = UsersRepo.GetAllUserNames();
+                model.PhoneNumbers = UsersRepo.GetPhoneNumbers();
 
-            // If something failed, reload the view
-            ViewBag.ErrorMessage = "Something went wrong. Please try again.";
+                model.Pet = new Pets().GetPetById(model.Pet.PetId);
+               
+                ViewBag.ErrorMessage = "Something went wrong. Please try again.";
+            }
+
             return View("AdoptView", model);
         }
 
@@ -108,7 +129,7 @@ namespace RescuePets.Controllers
             {
                 Users = UsersRepo.GetAllUsers(),
                 PetTypes = Pets.GetPetTypes(),
-                Breeds = new List<string>(),
+                Breeds = new List<Breed>(),
                 Locations = Pets.GetLocations(),
                 PhoneNumbers = new List<string>(),
                 Genders = new List<string> { "Male", "Female" }
@@ -116,37 +137,43 @@ namespace RescuePets.Controllers
 
             return View(model);
         }
-        public ActionResult GetBreedsByType(string petType)
+        public ActionResult GetBreedsByType(int petTypeId)
         {
-            var breeds = Pets.GetBreedsByType(petType); 
-            return Content(string.Join(",", breeds), "text/plain");
+            var breeds = Pets.GetBreeds()
+                .Where(b => b.PetTypeID == petTypeId)
+                .Select(b => new { b.BreedId, b.BreedName });
+
+            var breedNames = new List<string>();
+            var breedIds = new List<int>();
+
+            foreach (var breed in breeds)
+            {
+                breedNames.Add(breed.BreedName);
+                breedIds.Add(breed.BreedId);
+            }
+
+            return Content(
+                string.Format("{0};{1}", string.Join(",", breedNames), string.Join(",", breedIds)),
+                "text/plain"
+            );
         }
 
 
 
-        // POST: Save Pet
+
+        
         [HttpPost]
         public ActionResult PostPetView(PostPetVM model)
         {
 
             if (!ModelState.IsValid)
             {
-                var errors = string.Join(", ", ModelState.Values
-                    .SelectMany(v => v.Errors)
-                    .Select(e => e.ErrorMessage));
-                TempData["Error"] = "Validation failed: " + errors;
-                return View(model);
-            }
-
-            // Reload dropdowns in case of validation failure
-            model.Users = UsersRepo.GetAllUsers();
-            model.PetTypes = Pets.GetPetTypes();
-            model.Locations = Pets.GetLocations();
-            model.Genders = new List<string> { "Male", "Female" };
-
-            if (!ModelState.IsValid)
-            {
-                TempData["Error"] = "Please fill all required fields correctly.";
+                
+                model.Users = UsersRepo.GetAllUsers();
+                model.PetTypes = Pets.GetPetTypes();
+                model.Locations = Pets.GetLocations();
+                model.Genders = new List<string> { "Male", "Female" };
+                TempData["Error"] = "Please make sure that all fields are filled! ";
                 return View(model);
             }
 
@@ -174,15 +201,15 @@ namespace RescuePets.Controllers
 
             try
             {
-                // Save pet to database
+                
                 Pets.SavePet(new Pet
                 {
                     PetName = model.PetName,
                     gender = model.SelectedGender,
                     age = model.Age,
                     weight = model.Weight,
-                    PetType = model.SelectedPetType,
-                    Breed = model.SelectedBreed,
+                    PetTypeId = model.SelectedPetTypeId,
+                    BreedId = model.SelectedBreedId,
                     location = model.SelectedLocation,
                     PetStory = "Posted by user",
                     ImageUrl = imageUrl,
@@ -205,14 +232,15 @@ namespace RescuePets.Controllers
 
         public PetsController()
         {
-            // Read connection string from Web.config
+            
             connectionString = ConfigurationManager.ConnectionStrings["ConnectionString"].ConnectionString;
         }
 
-        // GET: Donations page
         public ActionResult DonationsView()
         {
             decimal totalRaised = 0;
+
+            
 
             try
             {
@@ -220,7 +248,7 @@ namespace RescuePets.Controllers
                 {
                     connection.Open();
 
-                    // Sum up all donation amounts from the database
+                    
                     string query = "SELECT ISNULL(SUM(Amount), 0) FROM Donation";
 
                     using (SqlCommand cmd = new SqlCommand(query, connection))
@@ -242,7 +270,19 @@ namespace RescuePets.Controllers
                 Goal = 100000
             };
 
-            // Show feedback if any
+           
+
+            if (!ModelState.IsValid)
+            {
+                model.Users = UsersRepo.GetAllUsers();
+                model.PhoneNumbers = new List<string>();
+                model.TotalRaised = totalRaised;
+                model.Goal = 100000;
+                TempData["Error"] = "Please make sure that all fields are filled! ";
+                return View(model);
+            }
+
+            
             if (TempData["Message"] != null)
             {
                 ViewBag.Message = TempData["Message"];
@@ -251,7 +291,7 @@ namespace RescuePets.Controllers
             return View(model);
         }
 
-        // POST: Save donation
+        
         [HttpPost]
         public ActionResult DoDonate(DonationVM model)
         {
@@ -280,7 +320,7 @@ namespace RescuePets.Controllers
                         }
                     }
 
-                    // Insert donation
+                    
                     string query = @"INSERT INTO Donation (UserID, UserName, UserSurname, Amount, DonationDate) 
                                  VALUES (@UserID, @UserName, @UserSurname, @Amount, @DonationDate)";
 
@@ -296,8 +336,8 @@ namespace RescuePets.Controllers
 
                         if (rows > 0)
                         {
-                            totalRaised += model.DonationAmount; // update progress bar
-                            TempData["Message"] = "Donation successful! Thank you for contributing to our cause🎉";
+                            totalRaised += model.DonationAmount; 
+                            TempData["Message"] = "Donation successful! Thank you for contributing to our cause!!";
                         }
                         else
                         {
@@ -306,9 +346,9 @@ namespace RescuePets.Controllers
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                TempData["Message"] = "Error: " + ex.Message;
+                TempData["Message"] = "Error: Please make sure you chose both a username and a phone number. ";
             }
 
             return RedirectToAction("DonationsView");

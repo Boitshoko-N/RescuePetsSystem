@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Web;
 
@@ -31,7 +32,10 @@ namespace RescuePets.Models
 
         public List<string> PhoneNumbers { get; set; }
 
+        [Required(ErrorMessage = "Please select a username.")]
         public int SelectedUserId { get; set; }
+
+        [Required(ErrorMessage = "Please select a Phone Number.")]
         public string SelectedPhoneNumber { get; set; }
     }
 

@@ -21,16 +21,18 @@
         <h4>Your Details</h4>
         <div class="row">
             <div class="col-md-6">
-                @Html.LabelFor(m => m.SelectedUserId,"User Name:")
+                @Html.LabelFor(m => m.SelectedUserId, "User Name:")
                 @Html.DropDownListFor(m => m.SelectedUserId,
                     new SelectList(Model.Users, "UserId", "FullName"),
                     "-- Select User --", new { @class = "form-control", id = "UsernameDropdown" })
+                @Html.ValidationMessageFor(m => m.SelectedUserId, "", new { @class = "text-danger" })
             </div>
             <div class="col-md-6">
-                @Html.LabelFor(m => m.SelectedPhoneNumber,"Phone Number:")
+                @Html.LabelFor(m => m.SelectedPhoneNumber, "Phone Number:")
                 @Html.DropDownListFor(m => m.SelectedPhoneNumber,
                     Enumerable.Empty<SelectListItem>(),
                     "-- Select Phone --", new { @class = "form-control", id = "PhoneNumberDropdown" })
+                @Html.ValidationMessageFor(m => m.SelectedPhoneNumber, "", new { @class = "text-danger" })
             </div>
         </div>
 
@@ -39,57 +41,65 @@
             <div class="col-md-6">
                 @Html.LabelFor(m => m.PetName)
                 @Html.TextBoxFor(m => m.PetName, new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.PetName, "", new { @class = "text-danger" })
             </div>
             <div class="col-md-6">
-                @Html.LabelFor(m => m.SelectedPetType,"Pet Type:")
-                @Html.DropDownListFor(m => m.SelectedPetType,
-                    new SelectList(Model.PetTypes),
+                @Html.LabelFor(m => m.SelectedPetType, "Pet Type:")
+                @Html.DropDownListFor(m => m.SelectedPetTypeId,
+                    new SelectList(Model.PetTypes, "PetTypeID", "TypeName"),
                     "-- Select Type --", new { @class = "form-control", id = "PetTypeDropdown" })
+                @Html.ValidationMessageFor(m => m.SelectedPetType, "", new { @class = "text-danger" })
             </div>
         </div>
 
         <div class="row mt-3">
             <div class="col-md-6">
-                @Html.LabelFor(m => m.SelectedBreed,"Breed:")
-                @Html.DropDownListFor(m => m.SelectedBreed,
-                    new SelectList(Model.Breeds),
+                @Html.LabelFor(m => m.SelectedBreed, "Breed:")
+                @Html.DropDownListFor(m => m.SelectedBreedId,
+                    Enumerable.Empty<SelectListItem>(),
                     "-- Select Breed --", new { @class = "form-control", id = "BreedDropdown" })
+                @Html.ValidationMessageFor(m => m.SelectedBreed, "", new { @class = "text-danger" })
             </div>
             <div class="col-md-6">
                 @Html.LabelFor(m => m.SelectedLocation)
                 @Html.DropDownListFor(m => m.SelectedLocation,
                     new SelectList(Model.Locations),
                     "-- Select Location --", new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.SelectedLocation, "", new { @class = "text-danger" })
             </div>
         </div>
 
         <div class="row mt-3">
             <div class="col-md-6">
                 @Html.LabelFor(m => m.Age)
-                @Html.TextBoxFor(m => m.Age, new { @class = "form-control", type = "number" })
+                @Html.TextBoxFor(m => m.Age, new { @class = "form-control", type = "number",min = 1 })
+                @Html.ValidationMessageFor(m => m.Age, "", new { @class = "text-danger" })
             </div>
             <div class="col-md-6">
                 @Html.LabelFor(m => m.Weight)
-                @Html.TextBoxFor(m => m.Weight, new { @class = "form-control", type = "text" })
+                @Html.TextBoxFor(m => m.Weight, new { @class = "form-control", type = "double", min = 1 })
+                @Html.ValidationMessageFor(m => m.Weight, "", new { @class = "text-danger" })
             </div>
         </div>
 
         <div class="row mt-3">
             <div class="col-md-6">
-                @Html.LabelFor(m => m.SelectedGender,"Gender:")
+                @Html.LabelFor(m => m.SelectedGender, "Gender:")
                 @Html.DropDownListFor(m => m.SelectedGender,
                     new SelectList(Model.Genders),
                     "-- Select Gender --", new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.SelectedGender, "", new { @class = "text-danger" })
             </div>
             <div class="col-md-6">
                 <label>Upload Image</label>
                 <input type="file" name="PetImage" class="form-control" />
+                @Html.ValidationMessageFor(m => m.PetImage, "", new { @class = "text-danger" })
             </div>
         </div>
 
         <div class="row mt-4 text-center">
             <div class="col-md-12">
-                <button type="submit" class="btn btn-primary">Post</button>
+                <button type="submit" class="btn" style="background-color: #009688">Post</button>
             </div>
         </div>
     }
@@ -100,58 +110,31 @@
 
     <script>
 
-        $(document).ready(function ()
-{
-        $("#PhoneNumberDropdown").prop("disabled", true);
+       $(document).ready(function () {
+    var petTypeId = $("#PetTypeDropdown").val();
+    var selectedBreed = "@Model.SelectedBreed";
+    var userId = $("#UsernameDropdown").val();
+    var selectedPhone = "@Model.SelectedPhoneNumber";
+
+    
+    if (petTypeId) {
+        loadBreeds(petTypeId, selectedBreed);
+    } else {
         $("#BreedDropdown").prop("disabled", true);
+    }
 
-    $("#UsernameDropdown").change(function () {
-        var userId = $(this).val();
-        if (userId) {
-            $.get('@Url.Action("GetPhoneNumbersByUser","Pets")', { userId: userId })
-                .done(function (data) {
-                    var phoneNumbers = data.split(",");
+    
+    if (userId) {
+        loadPhoneNumbers(userId, selectedPhone);
+    } else {
+        $("#PhoneNumberDropdown").prop("disabled", true);
+    }
 
-                    var PhoneNumberDropdown = $("#PhoneNumberDropdown");
-                    PhoneNumberDropdown.empty();
-                    PhoneNumberDropdown.append($("<option></option>").val("").text("Select a number"));
-
-                    $.each(phoneNumbers, function (i, number) {
-                        PhoneNumberDropdown.append($("<option></option>").val(number).text(number));
-                    });
-
-                    PhoneNumberDropdown.prop("disabled", false);
-                });
-        } else {
-            $("#PhoneNumberDropdown")
-                .empty()
-                .append($("<option></option>").text("Select a number"))
-                .prop("disabled", true);
-        }
-    });
-
+   
     $("#PetTypeDropdown").change(function () {
-        var petType = $(this).val();
-
-        if (petType) {
-            $.get('@Url.Action("GetBreedsByType", "Pets")', { petType: petType })
-                .done(function (data) {
-                    var breeds = data.split(",");
-
-                    var $BreedDropdown = $("#BreedDropdown");
-                    $BreedDropdown.empty();
-                    $BreedDropdown.append($("<option></option>").val("").text("Select a breed"));
-
-                    $.each(breeds, function (i, breed) {
-                        $BreedDropdown.append($("<option></option>").val(breed).text(breed));
-                    });
-
-                    $BreedDropdown.prop("disabled", false);
-                })
-                .fail(function () {
-                    alert("Error retrieving breeds.");
-                    $("#BreedDropdown").prop("disabled", true);
-                });
+        var newPetTypeId = $(this).val();
+        if (newPetTypeId) {
+            loadBreeds(newPetTypeId, "");
         } else {
             $("#BreedDropdown")
                 .empty()
@@ -160,7 +143,73 @@
         }
     });
 
+    
+    $("#UsernameDropdown").change(function () {
+        var newUserId = $(this).val();
+        if (newUserId) {
+            loadPhoneNumbers(newUserId, "");
+        } else {
+            $("#PhoneNumberDropdown")
+                .empty()
+                .append($("<option></option>").val("").text("Select a number"))
+                .prop("disabled", true);
+        }
+    });
+
+    
+    function loadBreeds(petTypeId, selectedBreed) {
+        $.get('@Url.Action("GetBreedsByType", "Pets")', { petTypeId: petTypeId })
+            .done(function (data) {
+                var BreedNames = data.split(";")[0].split(",");
+                var BreedIds = data.split(";")[1].split(",");
+
+                var breeds = [];
+                for (var i = 0; i < BreedNames.length; i++) {
+                    breeds.push({ id: parseInt(BreedIds[i]), name: BreedNames[i] });
+                }
+
+                var BreedDropdown = $("#BreedDropdown");
+                BreedDropdown.empty();
+                BreedDropdown.append($("<option></option>").val("").text("Select a breed"));
+
+                $.each(breeds, function (i, breed) {
+                    var option = $("<option></option>").val(breed.id).text(breed.name);
+                    if (breed.id == selectedBreed) {
+                        option.attr("selected", "selected");
+                    }
+                    BreedDropdown.append(option);
+                });
+
+                BreedDropdown.prop("disabled", false);
+            })
+            .fail(function () {
+                alert("Error retrieving breeds.");
+                $("#BreedDropdown").prop("disabled", true);
+            });
+    }
+
+    
+    function loadPhoneNumbers(userId, selectedPhone) {
+        $.get('@Url.Action("GetPhoneNumbersByUser","Pets")', { userId: userId })
+            .done(function (data) {
+                var phoneNumbers = data.split(",");
+                var PhoneNumberDropdown = $("#PhoneNumberDropdown");
+                PhoneNumberDropdown.empty();
+                PhoneNumberDropdown.append($("<option></option>").val("").text("Select a number"));
+
+                $.each(phoneNumbers, function (i, number) {
+                    var option = $("<option></option>").val(number).text(number);
+                    if (number === selectedPhone) {
+                        option.attr("selected", "selected");
+                    }
+                    PhoneNumberDropdown.append(option);
+                });
+
+                PhoneNumberDropdown.prop("disabled", false);
+            });
+    }
 });
+
 
     </script>
 

@@ -25,6 +25,26 @@
         </script>
     }
 
+    @if (TempData["Success"] != null)
+    {
+        <div id="successMessage" class="alert alert-success">
+            @TempData["Success"]
+        </div>
+
+        <script>
+
+            // Auto-hide after 3 seconds
+            setTimeout(function () {
+                var msg = document.getElementById("successMessage");
+                if (msg) {
+                    msg.style.transition = "opacity 0.5s ease";
+                    msg.style.opacity = "0";
+                    setTimeout(() => msg.remove(), 500); // remove after fade-out
+                }
+            }, 3000);
+        </script>
+    }
+
 
     @using (Html.BeginForm("PetsView", "Pets", FormMethod.Post))
     {
@@ -32,8 +52,8 @@
             <!-- Pet Type -->
             <div class="col-md-3">
                 <label for="TypeSelection" class="form-label fw-bold">Pet Type</label>
-                @Html.DropDownList("petType",
-                    new SelectList(ViewBag.PetTypes, "", ""),
+                @Html.DropDownList("petTypeId",
+                    new SelectList(ViewBag.PetTypes, "PetTypeID", "TypeName"),
                     "-- Select Type --",
                     new { @id = "PetTypeDropdown", @class = "form-select rounded-pill" })
             </div>
@@ -41,7 +61,7 @@
             <!-- Breed -->
             <div class="col-md-3">
                 <label for="BreedSelection" class="form-label fw-bold">Breed</label>
-                @Html.DropDownList("breed",
+                @Html.DropDownList("breedId",
                     Enumerable.Empty<SelectListItem>(),
                     "-- Select Breed --",
                     new { @id = "BreedDropdown", @class = "form-select rounded-pill" })
@@ -123,34 +143,40 @@
         $("#BreedDropdown").prop("disabled", true);
 
     $("#PetTypeDropdown").change(function () {
-        var petType = $(this).val();
+    var petTypeId = $(this).val();
 
-        if (petType) {
-            $.get('@Url.Action("GetBreedsByType", "Pets")', { petType: petType })
-                .done(function (data) {
-                    var breeds = data.split(",");
+    if (petTypeId) {
+        $.get('@Url.Action("GetBreedsByType", "Pets")', { petTypeId: petTypeId })
+            .done(function (data) {
+                var BreedNames = data.split(";")[0].split(",");
+                var BreedIds = data.split(";")[1].split(",");
 
-                    var $BreedDropdown = $("#BreedDropdown");
-                    $BreedDropdown.empty();
-                    $BreedDropdown.append($("<option></option>").val("").text("Select a breed"));
+                var breeds = [];
+                for (var i = 0; i < BreedNames.length; i++) {
+                    breeds.push({ id: parseInt(BreedIds[i]), name: BreedNames[i] });
+                }
 
-                    $.each(breeds, function (i, breed) {
-                        $BreedDropdown.append($("<option></option>").val(breed).text(breed));
-                    });
+                var BreedDropdown = $("#BreedDropdown");
+                BreedDropdown.empty();
+                BreedDropdown.append($("<option></option>").val("").text("Select a breed"));
 
-                    $BreedDropdown.prop("disabled", false);
-                })
-                .fail(function () {
-                    alert("Error retrieving breeds.");
-                    $("#BreedDropdown").prop("disabled", true);
+                $.each(breeds, function (i, breed) {
+                    BreedDropdown.append($("<option></option>").val(breed.id).text(breed.name));
                 });
-        } else {
-            $("#BreedDropdown")
-                .empty()
-                .append($("<option></option>").val("").text("Select a breed"))
-                .prop("disabled", true);
-        }
-    });
+
+                BreedDropdown.prop("disabled", false);
+            })
+            .fail(function () {
+                alert("Error retrieving breeds.");
+                $("#BreedDropdown").prop("disabled", true);
+            });
+    } else {
+        $("#BreedDropdown")
+            .empty()
+            .append($("<option></option>").val("").text("Select a breed"))
+            .prop("disabled", true);
+    }
+});
 
 });
 

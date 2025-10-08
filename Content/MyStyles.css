@@ -1,9 +1,7 @@
-﻿body {
-    background-color: #f8bbd0;
-}
+﻿
 
-h3{
-    color:navy;
+h3 {
+    color: #009688;
 }
 
 #petCarousel .carousel-item img {
@@ -14,4 +12,14 @@ h3{
 #UsCard{
     background-color:lightgray;
 }
+
+#petCarousel .carousel-item img {
+    height: 450px; 
+    object-fit: cover; 
+    border-radius: 12px; 
+}
+#adoptimg {
+    object-fit: cover;
+}
+
 

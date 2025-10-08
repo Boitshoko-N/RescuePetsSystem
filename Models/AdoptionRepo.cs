@@ -43,5 +43,35 @@ namespace RescuePets.Models
             return count;
         }
 
+        public static List<Adoption> GetAllAdoptions()
+        {
+            List<Adoption> adoptions = new List<Adoption>();
+            using (SqlConnection connection = new SqlConnection(connectionString)) 
+            {
+                connection.Open();
+
+                string query = @"SELECT a.AdoptionID, a.UserID, a.PetID, p.PetName, u.UserName, u.LastName FROM Adoption a INNER JOIN Pet p ON a.PetID = p.PetID INNER JOIN [User] u ON a.UserID = u.UserID";
+
+
+                SqlCommand cmd = new SqlCommand(query, connection);
+                SqlDataReader reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    Adoption adoption = new Adoption 
+                    {
+                        AdoptionID = Convert.ToInt32(reader["AdoptionID"]),
+                        UserId = Convert.ToInt32(reader["UserID"]),
+                        PetId = Convert.ToInt32(reader["PetID"]),
+                        Petname = reader["PetName"].ToString(),
+                        Name = reader["UserName"].ToString(),
+                        Lastname = reader["LastName"].ToString()
+                    };
+                    adoptions.Add(adoption);
+                }
+                connection.Close();
+            }
+            return adoptions;
+        }
+
     }
 }

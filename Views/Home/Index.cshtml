@@ -1,63 +1,63 @@
-﻿
-@{
+﻿@{
     ViewBag.Title = "Home Page";
 }
 @Styles.Render("~/Content/MyStyles.css")
 
+<body style="background-color: #F5F5F5; background-image: url('@Url.Content("~/Content/Images/pets1.jpg")'); background-size: cover; background-position: center; background-attachment: fixed;">
+    <div class="container py-5">
 
-<div>
-    <div class="text-center mb-4">
-        <h3>Find your new bestfriend Today!</h3>
-    </div>
-    <div class="container mt-3 mb-4">
-        <div class="row">
-            <div id="petCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
-                <div class="carousel-inner">
-                    <div class="carousel-item active">
-                        <img src="~/Content/Images/pets1.jpg" class="d-block w-100" alt="pets">
+       
+        <div class="text-center mb-5">
+            <h2 class="fw-bold" style="color: #009688;">Find your new best friend today!</h2>
+            <p style="color: #555;">Rescue, adopt, and give a loving home.</p>
+        </div>
+
+        <div class="row mt-5 g-4">
+
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 rounded-4 h-100" style="background-color: #FFFFFF;">
+                    <div class="card-body text-center p-4">
+                        <h5 class="fw-bold mb-3" style="color: #009688;">What we do?</h5>
+                        <p style="color: #555;">
+                            With a focus on matching the right pet with the right family,
+                            <strong style="color: #009688;">RescuePet</strong> makes it easier to adopt and love a new family friend.
+                        </p>
+                        <button class="btn rounded-pill px-4 mt-3 text-white" style="background-color: #FF6F61; border: none;"
+                                onclick="location.href='@Url.Action("PetsView","Pets")'">
+                            View Pets
+                        </button>
                     </div>
-                    <div class="carousel-item">
-                        <img src="~/Content/Images/pets2.jpeg" class="d-block w-100" alt="pets">
-                    </div>
-                    <div class="carousel-item">
-                        <img src="~/Content/Images/pets3.jpeg" class="d-block w-100" alt="pets">
-                    </div>
-                    <div class="carousel-item">
-                        <img src="~/Content/Images/pets4.jpeg" class="d-block w-100" alt="pets">
+                </div>
+            </div>
+
+            
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 rounded-4 h-100" style="background-color: #FFFFFF;">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3" style="color: #009688;">Recently Housed Pets</h5>
+                        <p class="fw-semibold" style="color: #333;">Total Adoptions: <span style="color: #FF6F61;">@ViewBag.TotalAdoptions</span></p>
+                        <div class="table-responsive">
+                            <table class="table align-middle text-center">
+                                <thead style="background-color: #009688; color: white;">
+                                    <tr>
+                                        <th>Pet Name</th>
+                                        <th>Adopted By</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var adoption in ViewBag.Adoptions)
+                                    {
+                                        <tr>
+                                            <td>@adoption.Petname</td>
+                                            <td>@adoption.Name @adoption.Lastname</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="row mt-5">
-        <div class="col-md-6">
-            <div id="UsCard" class="card rounded-1 text-center">
-                <h5>What we do?</h5>
-                <p>With a focus of matching the right pet with the right family</p>
-                <p>RescuePet makes it easier to adopt and love a new family friend.</p>
-                <button class="btn btn-primary rounded-pill w-25 mx-auto d-block mb-5" onclick="location.href='@Url.Action("PetsView","Pets")'">View Pets</button>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <p><strong>Pets housed:@ViewBag.TotalAdoptions</strong></p>
-            <table class="table table-striped table-bordered table-hover text-center">
-                <thead class="table-secondary">
-                    <tr>
-                        <th>Pet Name</th>
-                        <th>Posted By</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var pet in ViewBag.Pets)
-                    {
-                        <tr>
-                            <td>@pet.PetName</td>
-                            <td>@pet.User.Name @pet.User.Lastname</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-</div>
+</body>

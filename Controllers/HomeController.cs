@@ -14,9 +14,9 @@ namespace RescuePets.Controllers
         public ActionResult Index()
         {
             int totalAdoptions = AdoptionRepo.GetAdoptionCount();
-            List<Pet> pets = Pets.GetAllPets();
+            List<Adoption> adoptions = AdoptionRepo.GetAllAdoptions();
             ViewBag.TotalAdoptions = totalAdoptions;
-            ViewBag.Pets = pets;
+            ViewBag.Adoptions = adoptions;
             return View();
         }
 

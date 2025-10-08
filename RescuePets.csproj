@@ -127,11 +127,13 @@
     </Compile>
     <Compile Include="Models\Adoption.cs" />
     <Compile Include="Models\AdoptionRepo.cs" />
+    <Compile Include="Models\Breed.cs" />
     <Compile Include="Models\Donation.cs" />
     <Compile Include="Models\DonationsRepo.cs" />
     <Compile Include="Models\DonationVM.cs" />
     <Compile Include="Models\Pet.cs" />
     <Compile Include="Models\Pets.cs" />
+    <Compile Include="Models\PetType.cs" />
     <Compile Include="Models\PetUserVM.cs" />
     <Compile Include="Models\PostPetVM.cs" />
     <Compile Include="Models\User.cs" />
