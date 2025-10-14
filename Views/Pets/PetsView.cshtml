@@ -106,6 +106,7 @@
                             <strong>Age:</strong> @pet.age<br />
                             <strong>Weight:</strong> @pet.weight kg<br />
                             <strong>Location:</strong> @pet.location<br />
+                            <strong>Pet Story:</strong> @pet.PetStory<br />
                             @if (pet.Status == "Available")
                             {
                                 <span class="badge bg-success">Available</span>
@@ -140,43 +141,64 @@
 
         $(document).ready(function ()
 {
-        $("#BreedDropdown").prop("disabled", true);
+            var petTypeId = $("#PetTypeDropdown").val();
+            
 
-    $("#PetTypeDropdown").change(function () {
-    var petTypeId = $(this).val();
-
-    if (petTypeId) {
-        $.get('@Url.Action("GetBreedsByType", "Pets")', { petTypeId: petTypeId })
-            .done(function (data) {
-                var BreedNames = data.split(";")[0].split(",");
-                var BreedIds = data.split(";")[1].split(",");
-
-                var breeds = [];
-                for (var i = 0; i < BreedNames.length; i++) {
-                    breeds.push({ id: parseInt(BreedIds[i]), name: BreedNames[i] });
-                }
-
-                var BreedDropdown = $("#BreedDropdown");
-                BreedDropdown.empty();
-                BreedDropdown.append($("<option></option>").val("").text("Select a breed"));
-
-                $.each(breeds, function (i, breed) {
-                    BreedDropdown.append($("<option></option>").val(breed.id).text(breed.name));
-                });
-
-                BreedDropdown.prop("disabled", false);
-            })
-            .fail(function () {
-                alert("Error retrieving breeds.");
+            if (petTypeId)
+            {
+                loadBreeds(petTypeId, selectedBreed);
+            }
+            else
+            {
                 $("#BreedDropdown").prop("disabled", true);
+            }
+
+            $("#PetTypeDropdown").change(function () {
+
+                var newPetTypeId = $(this).val();
+
+                if (newPetTypeId)
+                {
+                    loadBreeds(newPetTypeId, "");
+                }
+                else
+                {
+                    $("#BreedDropdown").empty().append($("<option></option>").val("").text("Select a breed")).prop("disabled", true);
+                }
             });
-    } else {
-        $("#BreedDropdown")
-            .empty()
-            .append($("<option></option>").val("").text("Select a breed"))
-            .prop("disabled", true);
-    }
-});
+
+            function loadBreeds(petTypeId) {
+
+                $.get('@Url.Action("GetBreedsByType", "Pets")', { petTypeId: petTypeId })
+                    .done(function (data) {
+
+                     var BreedNames = data.split(";")[0].split(",");
+                     var BreedIds = data.split(";")[1].split(",");
+
+                     var breeds = [];
+                        for (var i = 0; i < BreedNames.length; i++) {
+                          breeds.push({ id: parseInt(BreedIds[i]), name: BreedNames[i] });
+                        }
+
+                    var BreedDropdown = $("#BreedDropdown");
+                    BreedDropdown.empty();
+                    BreedDropdown.append($("<option></option>").val("").text("Select a breed"));
+
+                        $.each(breeds, function (i, breed) {
+
+                          var option = $("<option></option>").val(breed.id).text(breed.name);
+                          
+                          BreedDropdown.append(option);
+                        });
+
+                        BreedDropdown.prop("disabled", false);
+                })
+               .fail(function () {
+               alert("Error retrieving breeds.");
+                   $("#BreedDropdown").prop("disabled", true);
+
+               });
+}
 
 });
 

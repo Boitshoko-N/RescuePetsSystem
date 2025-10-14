@@ -19,12 +19,15 @@ namespace RescuePets.Models
         // Pet details
         [Required(ErrorMessage = "Please enter a Pet name.")]
         public string PetName { get; set; }
-        [Required(ErrorMessage = "Please select a Pet type.")]
-        public string SelectedPetType { get; set; }
-        [Required(ErrorMessage = "Please select a breed.")]
-        public string SelectedBreed { get; set; }
         
-        public int SelectedPetTypeId { get; set; }  
+        public string SelectedPetType { get; set; }
+       
+        public string SelectedBreed { get; set; }
+
+        [Required(ErrorMessage = "Please select a Pet type.")]
+        public int SelectedPetTypeId { get; set; }
+
+        [Required(ErrorMessage = "Please select a breed.")]
         public int SelectedBreedId { get; set; }
         [Required(ErrorMessage = "Please select a Location.")]
         public string SelectedLocation { get; set; }
@@ -41,8 +44,7 @@ namespace RescuePets.Models
         public List<string> Locations { get; set; } = new List<string>();
         public List<string> Genders { get; set; } = new List<string> { "Male", "Female" };
 
-        // Image
-        [Required(ErrorMessage = "Please upload an image of the pet.")]
+        
         public HttpPostedFileBase PetImage { get; set; }
     }
 }

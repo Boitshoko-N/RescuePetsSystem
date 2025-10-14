@@ -240,8 +240,6 @@ namespace RescuePets.Controllers
         {
             decimal totalRaised = 0;
 
-            
-
             try
             {
                 using (SqlConnection connection = new SqlConnection(connectionString))
@@ -320,31 +318,20 @@ namespace RescuePets.Controllers
                         }
                     }
 
-                    
-                    string query = @"INSERT INTO Donation (UserID, UserName, UserSurname, Amount, DonationDate) 
-                                 VALUES (@UserID, @UserName, @UserSurname, @Amount, @DonationDate)";
 
-                    using (SqlCommand cmd = new SqlCommand(query, connection))
+                    DonationsRepo.SaveDonation(new Donation
                     {
-                        cmd.Parameters.AddWithValue("@UserID", model.SelectedUserId);
-                        cmd.Parameters.AddWithValue("@UserName", firstName ?? "");
-                        cmd.Parameters.AddWithValue("@UserSurname", surname ?? "");
-                        cmd.Parameters.AddWithValue("@Amount", model.DonationAmount);
-                        cmd.Parameters.AddWithValue("@DonationDate", DateTime.Now);
+                        UserID = model.SelectedUserId,
+                        UserName = firstName,
+                        UserSurname = surname,
+                        Amount = model.DonationAmount,
+                        DonationDate = DateTime.Now
+                    });
 
-                        int rows = cmd.ExecuteNonQuery();
-
-                        if (rows > 0)
-                        {
-                            totalRaised += model.DonationAmount; 
-                            TempData["Message"] = "Donation successful! Thank you for contributing to our cause!!";
-                        }
-                        else
-                        {
-                            TempData["Message"] = "Could Not make donation, please try again!";
-                        }
-                    }
                 }
+                totalRaised += model.DonationAmount;
+                TempData["Success"] = "Donation successful! Thank you for contributing to our cause!!";
+                
             }
             catch (Exception)
             {

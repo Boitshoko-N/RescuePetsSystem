@@ -40,5 +40,27 @@ namespace RescuePets.Models
             }
             return donations;
         }
+
+        public static void SaveDonation(Donation donation)
+        {
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                var query = "INSERT INTO Donation (UserID,UserName,UserSurname,Amount,DonationDate) " +
+                           "VALUES (@UserID,@UserName,@UserSurname,@Amount,@DonationDate)";
+                
+                using(SqlCommand cmd = new SqlCommand(query, connection))
+                {
+                    cmd.Parameters.AddWithValue("@UserID", donation.UserID);
+                    cmd.Parameters.AddWithValue("@UserName",donation.UserName);
+                    cmd.Parameters.AddWithValue("@UserSurname", donation.UserSurname);
+                    cmd.Parameters.AddWithValue("@Amount", donation.Amount);
+                    cmd.Parameters.AddWithValue("@DonationDate", donation.DonationDate);
+
+                    connection.Open();
+                    cmd.ExecuteNonQuery();
+                }
+                           
+            }
+        }
     }
 }

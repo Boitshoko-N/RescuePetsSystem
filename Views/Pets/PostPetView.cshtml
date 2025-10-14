@@ -77,7 +77,7 @@
             </div>
             <div class="col-md-6">
                 @Html.LabelFor(m => m.Weight)
-                @Html.TextBoxFor(m => m.Weight, new { @class = "form-control", type = "double", min = 1 })
+                @Html.TextBoxFor(m => m.Weight, new { @class = "form-control", type = "number", min = 1 })
                 @Html.ValidationMessageFor(m => m.Weight, "", new { @class = "text-danger" })
             </div>
         </div>
@@ -111,10 +111,10 @@
     <script>
 
        $(document).ready(function () {
-    var petTypeId = $("#PetTypeDropdown").val();
-    var selectedBreed = "@Model.SelectedBreed";
-    var userId = $("#UsernameDropdown").val();
-    var selectedPhone = "@Model.SelectedPhoneNumber";
+         var petTypeId = $("#PetTypeDropdown").val();
+         var selectedBreed = "@Model.SelectedBreed";
+        var userId = $("#UsernameDropdown").val();
+        var selectedPhone = "@Model.SelectedPhoneNumber";
 
     
     if (petTypeId) {
